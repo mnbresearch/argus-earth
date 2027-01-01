@@ -7,11 +7,12 @@ const UPSTREAMS = {
   ],
   mil: () => ['https://api.adsb.lol/v2/mil'],
   gp: ({ query }) => [`https://celestrak.org/NORAD/elements/gp.php?${query}&FORMAT=json`],
+  tle: () => ['https://db.satnogs.org/api/tle/?format=json'],
   callsign: ({ callsign }) => [`https://api.adsb.lol/v2/callsign/${callsign}`, `https://opendata.adsb.fi/api/v2/callsign/${callsign}`],
 };
 
 const cache = new Map();
-const TTL = { aircraft: 5000, mil: 20000, callsign: 8000, gp: 2 * 3600 * 1000 };
+const TTL = { aircraft: 5000, mil: 20000, callsign: 8000, gp: 2 * 3600 * 1000, tle: 2 * 3600 * 1000 };
 
 export const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -44,6 +45,7 @@ export function parseRoute(pathname, searchParams) {
     if (!k || !/^[A-Za-z0-9 ._()-]{1,40}$/.test(v)) return { error: 'GROUP, CATNR or NAME required' };
     return { name, params: { query: `${k}=${encodeURIComponent(v)}` } };
   }
+  if (name === 'tle') return { name, params: {} };
   if (name === 'health') return { name };
   return { error: 'unknown route' };
 }
