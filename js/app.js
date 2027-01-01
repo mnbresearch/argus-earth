@@ -8,6 +8,7 @@ import { QuakesLayer, EventsLayer, DisastersLayer, LaunchesLayer } from './layer
 import { AircraftLayer, MilitaryLayer, normalizeAircraft } from './layers/aircraft.js';
 import { SatellitesLayer, IssLayer, SAT_GROUPS, predictPasses, propagateGeo, orbitPositions, fetchByName, ommToEntity, setRelayResolver } from './layers/satellites.js';
 import { buildSitrep } from './sitrep.js';
+import { createGodsEye } from './godseye.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -64,7 +65,7 @@ class App {
       infoBox: false,
       selectionIndicator: false,
       requestRenderMode: false,
-      msaaSamples: 4,
+      msaaSamples: /[?&]lite\b/.test(location.search) ? 1 : 4,
     };
     if (this.settings.ionToken) Cesium.Ion.defaultAccessToken = this.settings.ionToken;
     this.viewer = new Cesium.Viewer('globe', viewerOpts);
@@ -80,6 +81,7 @@ class App {
     v.scene.screenSpaceCameraController.minimumZoomDistance = 50;
     this.sensors = createSensorController(v);
     setRelayResolver(() => this.relayBase());
+    if (/[?&]capture\b/.test(location.search)) document.body.classList.add('capture');
 
     this.layers = {
       aircraft: new AircraftLayer(this),
@@ -109,7 +111,9 @@ class App {
     this.zones.forEach((z) => this.drawZone(z));
     this.renderZones();
     if (!store.get('welcomed') && !location.hash) $('#welcome').hidden = false;
+    this.godseye = createGodsEye(this);
     window.argus = this; // handy for the console and automated tests
+    if (/[?&]godseye\b/.test(location.search)) this.godseye.set(true);
     await Promise.all(initial.filter((id) => this.layers[id]).map((id) => this.layers[id].enable()));
   }
 
@@ -258,8 +262,10 @@ class App {
     if (!p) return;
     const cam = this.viewer.camera;
     const target = Cesium.Cartesian3.fromDegrees(p.lon, p.lat, p.altM);
-    const range = Cesium.Cartesian3.magnitude(cam.position) || this._trackRange;
-    cam.lookAt(target, new Cesium.HeadingPitchRange(cam.heading, cam.pitch, range));
+    // Keep the camera's offset in the target's local frame, so orbiting/zooming around a moving target never drifts.
+    const offset = Cesium.Cartesian3.clone(cam.position);
+    if (Cesium.Cartesian3.magnitude(offset) < 1) return;
+    cam.lookAtTransform(Cesium.Transforms.eastNorthUpToFixedFrame(target), offset);
   }
 
   resolveEntity(uid) {
@@ -349,6 +355,7 @@ class App {
         $('#cmd').focus();
       } else if (ev.key === 'v' || ev.key === 'V') this.listen();
       else if (ev.key === 'h' || ev.key === 'H') this.home();
+      else if ((ev.key === 'g' || ev.key === 'G') && !this.godseye.on) this.godseye.set(true);
       else if (ev.key === '?') this.showHelp();
     });
     $('#micBtn').addEventListener('click', () => this.listen());
@@ -362,6 +369,7 @@ class App {
     $('#exportCsv').addEventListener('click', () => this.export('csv'));
     $('#locateBtn').addEventListener('click', () => this.locate());
     $('#homeBtn').addEventListener('click', () => this.home());
+    $('#godsEyeBtn').addEventListener('click', () => this.godseye.set(true));
     $('#notifyBtn').addEventListener('click', async () => {
       if (!('Notification' in window)) return toast('Desktop notifications are not supported in this browser', 'warn');
       const p = await Notification.requestPermission();
@@ -443,6 +451,9 @@ class App {
         case 'clearZones':
           [...this.zones].forEach((z) => this.removeZone(z.id));
           return this.reply('All watch zones removed.');
+        case 'godseye':
+          this.godseye.set(true);
+          return;
         case 'spin':
           this.untrack(true);
           this._spin = !this._spin;
