@@ -32,7 +32,7 @@ ARGUS is a static web app: open a URL and it works. A ~100-line optional relay u
 |---|---|---|
 | ✈️ Aircraft (ADS-B), 250 nm around your view, dead-reckoned between polls | adsb.lol → adsb.fi fallback | 10 s |
 | 🎖️ Military aircraft, worldwide | adsb.lol `/v2/mil` | 30 s |
-| 🛰️ Satellites — brightest, stations, GPS, weather, Earth-observation, Starlink | CelesTrak OMM, **SGP4 propagated in your browser** | 1 s |
+| 🛰️ Satellites — brightest, stations, GPS, weather, Earth-observation, Starlink | CelesTrak OMM (SatNOGS TLE fallback), **SGP4 propagated in your browser** | 1 s |
 | ◆ ISS with live orbit ribbon | CelesTrak, NORAD 25544 | 1 s |
 | 🌋 Earthquakes M2.5+ (7 days), sized by magnitude, coloured by depth | USGS | 2 min |
 | 🔥 NASA natural events — wildfires, storms, volcanoes, floods, ice | NASA EONET | 10 min |
@@ -42,6 +42,7 @@ ARGUS is a static web app: open a URL and it works. A ~100-line optional relay u
 
 ### What ARGUS adds
 
+- **◉ God's Eye mode** — press <kbd>G</kbd>, click **God's Eye mode** or say *"god mode"*. The interface drops away into a full-screen surveillance HUD: live UTC clock and orbit counter, camera telemetry, contact counts, feed status, an alert ticker and a **target-lock reticle** that follows its target with a live data card (callsign, altitude, speed, squawk, lock time). An **autopilot tour** cycles the ISS → the highest aircraft → a military contact → the strongest recent quake → the worst disaster alert → the whole planet. <kbd>Space</kbd> next target · <kbd>P</kbd> pause · <kbd>Esc</kbd> exit · `?godseye` in the URL opens straight into it.
 - **⬡ Geofence watch zones** — drop a zone by clicking the globe or saying *"zone 200 km around Mumbai"*. ARGUS keeps live counts per layer and **alerts when anything new enters** (aircraft, military, quakes, hazards, disasters). Zones persist in your browser.
 - **🚨 Automatic watch rules** — emergency squawks (**7500 / 7600 / 7700**), M5.5+ earthquakes, tsunami flags and GDACS **RED** alerts raise alerts automatically, with optional desktop notifications.
 - **🎙️ Keyless voice + command bar** — one grammar for typing and speaking (Web Speech API, no AI key): *"track UAL123"*, *"quakes above 5"*, *"nearest wildfire"*, *"thermal"*, *"sitrep"*. Spoken replies optional.
@@ -141,8 +142,9 @@ Press <kbd>/</kbd> to type or <kbd>V</kbd> to speak.
 | `flir` · `nvg` · `crt` · `noir` · `normal` | Sensor modes |
 | `export geojson` · `export csv` | Download loaded data |
 | `time machine` · `spin` · `share` · `home` · `stop` | Replay, orbit, link, reset, release |
+| `god's eye` · `god mode` · `hud` | Full-screen God's Eye HUD with autopilot target tour |
 
-Keys: <kbd>/</kbd> command · <kbd>V</kbd> voice · <kbd>H</kbd> whole Earth · <kbd>?</kbd> help · <kbd>Esc</kbd> cancel.
+Keys: <kbd>G</kbd> God's Eye · <kbd>/</kbd> command · <kbd>V</kbd> voice · <kbd>H</kbd> whole Earth · <kbd>?</kbd> help · <kbd>Esc</kbd> cancel.
 
 ---
 
@@ -188,6 +190,7 @@ All data is fetched live from public providers under their own terms; ARGUS bund
 |---|---|
 | [adsb.lol](https://adsb.lol) (ODbL) · [adsb.fi](https://adsb.fi) open data | community ADS-B, non-commercial friendly; please don't hammer |
 | [CelesTrak](https://celestrak.org) | free; cached 2 h per their download policy |
+| [SatNOGS DB](https://db.satnogs.org) | CC BY-SA; automatic TLE fallback through the relay when CelesTrak is unavailable |
 | [USGS Earthquake Hazards](https://earthquake.usgs.gov) | U.S. public domain |
 | [NASA EONET](https://eonet.gsfc.nasa.gov) | public domain |
 | [GDACS](https://www.gdacs.org) | UN/EC, attribution |
