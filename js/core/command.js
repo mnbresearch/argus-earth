@@ -41,6 +41,7 @@ export function parseCommand(input) {
   if (/^(stop|untrack|stop tracking|release)$/.test(t)) return { action: 'untrack' };
   if (/^(where am i|locate me|my location|find me)$/.test(t)) return { action: 'locate' };
   if (/^(spin|rotate|orbit view)$/.test(t)) return { action: 'spin' };
+  if (/^(god'?s? ?eye( mode)?|god mode|surveillance mode|hud)$/.test(t)) return { action: 'godseye' };
   if (/^(clear zones|clear fences|remove zones)$/.test(t)) return { action: 'clearZones' };
 
   let m;
@@ -118,5 +119,6 @@ export const HELP = [
   ['flir · nvg · crt · noir · normal', 'Sensor vision modes'],
   ['export geojson · export csv', 'Download everything currently loaded'],
   ['time machine', 'Replay the last 7 days of earthquakes'],
+  ['god\'s eye · god mode', 'Full-screen surveillance HUD with target lock and autopilot tour'],
   ['share · home · stop', 'Share link, reset globe, stop tracking'],
 ];
