@@ -190,3 +190,48 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px); 
 }
 .mobile-tabs { display: none; position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 7; gap: 6px; }
 @media (max-width: 860px) { .panel.open ~ .mobile-tabs, body.panel-open .mobile-tabs { bottom: calc(52vh + 40px); } }
+
+/* ---------------------------------------------------------------- GOD'S EYE MODE */
+body.godseye .topbar, body.godseye .panel, body.godseye .hud, body.godseye .cmd-reply, body.godseye .mobile-tabs, body.godseye .timebar, body.godseye .cesium-viewer-bottom { display: none !important; }
+#godseye { position: fixed; inset: 0; z-index: 15; pointer-events: none; font-family: var(--mono); color: #7ff3ff; text-shadow: 0 0 8px rgba(62, 224, 255, .55); overflow: hidden; }
+#godseye b { color: #fff; font-weight: 600; }
+.ge-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%), repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 3px); }
+.ge-scan { position: absolute; left: 0; right: 0; top: -8vh; height: 8vh; background: linear-gradient(to bottom, transparent, rgba(62, 224, 255, .07), transparent); }
+.ge-corner { position: absolute; width: 56px; height: 56px; border: 0 solid rgba(127, 243, 255, .85); }
+.ge-corner.tl { top: 24px; left: 24px; border-top-width: 3px; border-left-width: 3px; }
+.ge-corner.tr { top: 24px; right: 24px; border-top-width: 3px; border-right-width: 3px; }
+.ge-corner.bl { bottom: 24px; left: 24px; border-bottom-width: 3px; border-left-width: 3px; }
+.ge-corner.br { bottom: 24px; right: 24px; border-bottom-width: 3px; border-right-width: 3px; }
+.ge-tl { position: absolute; top: 46px; left: 52px; }
+.ge-title { font-size: 30px; font-weight: 700; letter-spacing: .24em; color: #fff; }
+.ge-title b { color: #ff3355; text-shadow: 0 0 10px #ff3355; }
+.ge-sub { font-size: 12px; letter-spacing: .32em; opacity: .8; margin-top: 4px; }
+.ge-feeds { margin-top: 14px; display: grid; gap: 3px; font-size: 12px; letter-spacing: .12em; }
+.ge-feeds i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: #888; }
+.ge-feeds .s-ok { background: #30d158; box-shadow: 0 0 6px #30d158; } .ge-feeds .s-loading { background: #3ee0ff; } .ge-feeds .s-stale { background: #ffcc33; } .ge-feeds .s-error { background: #ff3355; }
+.ge-tr { position: absolute; top: 46px; right: 52px; text-align: right; }
+.ge-clock { font-size: 30px; font-weight: 700; color: #fff; letter-spacing: .08em; }
+.ge-date { font-size: 12px; letter-spacing: .2em; opacity: .85; margin-top: 4px; }
+.ge-rec { margin-top: 10px; font-size: 13px; letter-spacing: .3em; color: #ff3355; text-shadow: 0 0 8px #ff3355; }
+.ge-rec i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3355; margin-right: 6px; vertical-align: -1px; }
+.ge-bl, .ge-br { position: absolute; bottom: 62px; font-size: 14px; letter-spacing: .12em; display: grid; gap: 5px; }
+.ge-bl { left: 52px; } .ge-br { right: 52px; text-align: right; }
+.ge-cross { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; background:
+  linear-gradient(rgba(127, 243, 255, .7), rgba(127, 243, 255, .7)) center/1px 100% no-repeat,
+  linear-gradient(rgba(127, 243, 255, .7), rgba(127, 243, 255, .7)) center/100% 1px no-repeat; opacity: .55;
+  -webkit-mask: radial-gradient(circle, transparent 10px, #000 11px); mask: radial-gradient(circle, transparent 10px, #000 11px); }
+.ge-reticle { position: absolute; left: 0; top: 0; width: 120px; height: 120px; color: #ff3355; text-shadow: none; }
+.ge-reticle svg { overflow: visible; filter: drop-shadow(0 0 6px #ff3355); transform-origin: 60px 60px; }
+.ge-reticle .ge-spin { transform-origin: 0 0; }
+.ge-card { position: absolute; left: 140px; top: -6px; min-width: 250px; padding: 10px 14px; border-left: 3px solid #ff3355; background: rgba(8, 4, 10, .62); color: #ffd6dd; font-size: 13px; line-height: 1.55; letter-spacing: .06em; white-space: nowrap; backdrop-filter: blur(3px); }
+.ge-card b { font-size: 17px; color: #fff; letter-spacing: .12em; }
+.ge-banner { position: absolute; left: 50%; top: 16%; transform: translateX(-50%); padding: 10px 26px; border: 1px solid rgba(255, 51, 85, .8); background: rgba(20, 2, 8, .55); color: #fff; font-size: 26px; font-weight: 700; letter-spacing: .32em; text-shadow: 0 0 12px #ff3355; white-space: nowrap; }
+.ge-ticker { position: absolute; left: 0; right: 0; bottom: 20px; height: 26px; overflow: hidden; white-space: nowrap; font-size: 13px; letter-spacing: .14em; color: #ffcc33; text-shadow: 0 0 6px rgba(255, 204, 51, .6); border-top: 1px solid rgba(127, 243, 255, .18); padding-top: 5px; }
+.ge-ticker span { display: inline-block; padding-left: 100%; will-change: transform; }
+.ge-hint { position: absolute; right: 52px; top: 150px; font-size: 11px; letter-spacing: .18em; opacity: .55; }
+body.capture .ge-hint { display: none; }
+@media (max-width: 760px) {
+  .ge-title, .ge-clock { font-size: 18px; } .ge-bl, .ge-br { font-size: 11px; bottom: 56px; } .ge-feeds, .ge-hint { display: none; }
+  .ge-card { left: 0; top: 130px; min-width: 0; font-size: 11px; } .ge-banner { font-size: 15px; letter-spacing: .2em; }
+}
+.godseye-btn { grid-column: 1 / -1; border-color: rgba(255, 51, 85, .7); color: #ff8fa3; background: rgba(255, 51, 85, .08); }
