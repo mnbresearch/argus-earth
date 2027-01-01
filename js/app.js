@@ -110,7 +110,7 @@ class App {
     this.renderLayerList();
     this.zones.forEach((z) => this.drawZone(z));
     this.renderZones();
-    if (!store.get('welcomed') && !location.hash) $('#welcome').hidden = false;
+    if (!store.get('welcomed') && !location.hash && !/[?&]godseye\b/.test(location.search)) $('#welcome').hidden = false;
     this.godseye = createGodsEye(this);
     window.argus = this; // handy for the console and automated tests
     if (/[?&]godseye\b/.test(location.search)) this.godseye.set(true);
