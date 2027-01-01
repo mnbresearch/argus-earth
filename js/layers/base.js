@@ -91,7 +91,7 @@ export class Layer {
     this.billboards.removeAll();
     for (const e of this.visible()) {
       const st = this.styleFor(e);
-      const position = Cesium.Cartesian3.fromDegrees(e.lon, e.lat, e.altM || 0);
+      const position = Cesium.Cartesian3.fromDegrees(e.lon, e.lat, Math.max(e.altM || 0, 300));
       this.points.add({
         id: e,
         position,
@@ -100,7 +100,7 @@ export class Layer {
         outlineColor: Cesium.Color.BLACK.withAlpha(0.6),
         outlineWidth: 1,
         scaleByDistance: st.scaleByDistance || new Cesium.NearFarScalar(1.5e5, 1.6, 2.0e7, 0.6),
-        disableDepthTestDistance: e.altM ? 0 : Number.POSITIVE_INFINITY,
+        disableDepthTestDistance: 0, // hidden behind the globe; ground points sit 300 m up to avoid z-fighting
       });
       if (st.label) {
         this.labels.add({
@@ -114,7 +114,7 @@ export class Layer {
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           pixelOffset: new Cesium.Cartesian2(10, -10),
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, st.labelFar || 2.5e6),
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          disableDepthTestDistance: 0,
         });
       }
     }

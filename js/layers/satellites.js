@@ -48,8 +48,30 @@ async function celestrak(query) {
   } catch (err) {
     const relay = relayBase();
     if (!relay) throw err;
-    return fetchJSON(`${relay}/gp?${query}`, { timeout: 30000 });
+    try {
+      return await fetchJSON(`${relay}/gp?${query}`, { timeout: 30000 });
+    } catch {
+      return satnogsFallback(relay, query);
+    }
   }
+}
+
+// Last resort when CelesTrak is down: SatNOGS DB's open TLE catalogue (~1,700 satellites) via the relay.
+let satnogsCache = null;
+async function satnogsFallback(relay, query) {
+  satnogsCache ||= fetchJSON(`${relay}/tle`, { timeout: 45000 }).catch((e) => {
+    satnogsCache = null;
+    throw e;
+  });
+  const all = await satnogsCache;
+  const q = new URLSearchParams(query);
+  const norad = (t) => Number(t.tle1.slice(2, 7));
+  if (q.get('CATNR')) return all.filter((t) => norad(t) === Number(q.get('CATNR')));
+  if (q.get('NAME')) return all.filter((t) => t.tle0.toUpperCase().includes(q.get('NAME').toUpperCase()));
+  const g = q.get('GROUP');
+  if (g === 'stations') return all.filter((t) => /ISS|TIANHE|CSS|WENTIAN|MENGTIAN|NAUKA/.test(t.tle0));
+  if (g === 'starlink') return all.filter((t) => /STARLINK/.test(t.tle0));
+  return g === 'visual' ? all : [];
 }
 
 /** Propagate a satrec to geodetic lat/lon/alt at a date. */
@@ -69,6 +91,7 @@ export function propagateGeo(satrec, date) {
 }
 
 export function ommToEntity(omm, kind = 'satellite') {
+  if (omm.tle1) return tleToEntity(omm, kind);
   let satrec;
   try {
     satrec = satellite.json2satrec(omm);
@@ -93,6 +116,39 @@ export function ommToEntity(omm, kind = 'satellite') {
       inclinationDeg: omm.INCLINATION,
       eccentricity: omm.ECCENTRICITY,
       elementEpoch: omm.EPOCH,
+      altitudeKm: null,
+      speedKms: null,
+    },
+  };
+}
+
+/** Two-line-element record ({tle0, tle1, tle2}) → entity, for the SatNOGS fallback. */
+export function tleToEntity(t, kind = 'satellite') {
+  let satrec;
+  try {
+    satrec = satellite.twoline2satrec(t.tle1, t.tle2);
+  } catch {
+    return null;
+  }
+  if (!satrec || satrec.error) return null;
+  const id = Number(t.tle1.slice(2, 7));
+  const name = String(t.tle0 || id).replace(/^0 /, '').trim();
+  return {
+    uid: 'sat:' + id,
+    kind,
+    name,
+    lat: 0,
+    lon: 0,
+    altM: 0,
+    time: null,
+    url: `https://db.satnogs.org/satellite/${id}`,
+    satrec,
+    props: {
+      noradId: id,
+      periodMin: +((2 * Math.PI) / satrec.no).toFixed(1),
+      inclinationDeg: +((satrec.inclo * 180) / Math.PI).toFixed(2),
+      eccentricity: satrec.ecco,
+      source: 'SatNOGS DB (CelesTrak fallback)',
       altitudeKm: null,
       speedKms: null,
     },
@@ -143,9 +199,9 @@ export class SatellitesLayer extends Layer {
     for (const r of lists) {
       if (r.status !== 'fulfilled') continue;
       for (const omm of r.value) {
-        if (seen.has(omm.NORAD_CAT_ID)) continue;
         const e = ommToEntity(omm);
-        if (e) seen.set(omm.NORAD_CAT_ID, e);
+        if (!e || seen.has(e.uid)) continue;
+        seen.set(e.uid, e);
       }
     }
     if (!seen.size) throw new Error(lists.find((r) => r.status === 'rejected')?.reason?.message || 'No satellites');

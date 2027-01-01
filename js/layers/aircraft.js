@@ -131,7 +131,7 @@ export class AircraftLayer extends Layer {
         alignedAxis: Cesium.Cartesian3.UNIT_Z,
         scale: emergency ? 0.95 : 0.65,
         scaleByDistance: new Cesium.NearFarScalar(5e4, 1.4, 8e6, 0.35),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        disableDepthTestDistance: 5e5,
       });
       const lb = this.labels.add({
         id: e,
@@ -144,7 +144,7 @@ export class AircraftLayer extends Layer {
         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
         pixelOffset: new Cesium.Cartesian2(12, -8),
         distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, emergency ? 2e7 : 6e5),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        disableDepthTestDistance: 5e5,
       });
       this._bb.set(e.uid, { bb, lb });
     }
